@@ -1,1 +1,24 @@
-/* You can add global styles to this file, and also import other style files */
+body { min-height: 100vh; }
+
+app-root { min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; }
+
+.largura { max-width: 44rem; }
+.formulario { max-width: 30rem; }
+.calculadora { max-width: 22rem; }
+
+.expressao { min-height: 1.5rem; }
+.visor { font-size: 2.25rem; overflow-x: auto; white-space: nowrap; }
+
+.teclado {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: .5rem;
+}
+
+.teclado .btn {
+    font-size: 1.5rem;
+    min-height: 4rem;
+}
+
+a.card:hover { border-color: var(--bs-primary); }

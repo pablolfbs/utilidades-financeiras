@@ -1,24 +1,33 @@
 import { TestBed } from '@angular/core/testing';
-import { App } from './app';
+import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { routes } from './app.routes';
+import { Calculadora } from './paginas/calculadora';
+import { Financeira } from './paginas/financeira';
 
-describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
-    })
-      .compileComponents();
+describe('telas', () => {
+  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter(routes)] }));
+
+  it('soma pelos botões da calculadora', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/calculadora', Calculadora);
+    const tela = harness.routeNativeElement!;
+    for (const t of '7+8=') tela.querySelector<HTMLButtonElement>(`[data-tecla="${t}"]`)!.click();
+    await harness.fixture.whenStable();
+    expect(tela.querySelector('output')!.textContent).toBe('15');
   });
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, utilidades-financeiras');
+  it('calcula juros pelo formulário', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/calculadora-financeira', Financeira);
+    const tela = harness.routeNativeElement!;
+    for (const [id, valor] of [['inicial', '100000'], ['taxa', '100']]) {
+      const campo = tela.querySelector<HTMLInputElement>(`#${id}`)!;
+      campo.value = valor;
+      campo.dispatchEvent(new Event('input'));
+    }
+    tela.querySelector('form')!.requestSubmit();
+    await harness.fixture.whenStable();
+    expect(tela.querySelector('dl')!.textContent).toContain('1.126,83');
   });
 });
